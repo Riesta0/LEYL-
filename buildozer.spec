@@ -5,7 +5,7 @@ package.domain = org.leylim
 source.dir = .
 source.include_exts = py
 version = 1.1
-requirements = python3,numpy,pygame
+requirements = python3==3.11.9,hostpython3==3.11.9,numpy,pygame
 orientation = landscape
 fullscreen = 1
 android.api = 33
