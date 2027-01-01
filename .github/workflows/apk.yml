@@ -28,7 +28,18 @@ jobs:
             .buildozer
           key: buildozer-${{ hashFiles('buildozer.spec') }}
       - name: APK derle
-        run: buildozer -v android debug
+        run: |
+          # Buildozer bazen yayına girmemiş (rc) bir build-tools sürümünü seçip kuramıyor ("Aidl not found").
+          # Önce SDK'yı indirtiyoruz, ilk deneme hata verirse hazır bir sürümü yerleştirip yeniden deniyoruz.
+          buildozer -v android debug || true
+          SDK="$HOME/.buildozer/android/platform/android-sdk"
+          if ! ls bin/*.apk >/dev/null 2>&1; then
+            BT=$(ls -d "${ANDROID_HOME:-/usr/local/lib/android/sdk}"/build-tools/* | sort -V | tail -1)
+            echo "Hazir build-tools kullaniliyor: $BT"
+            mkdir -p "$SDK/build-tools"
+            cp -r "$BT" "$SDK/build-tools/99.0.0"
+            buildozer -v android debug
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: noel-cicegi-apk
